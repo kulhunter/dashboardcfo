@@ -3,349 +3,486 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Económico para CFOs en Chile</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <title>Dashboard Económico para CFOs — Chile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
+        :root {
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --border: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: #eff6ff;
+            --live-bg: #def7ec;
+            --live-text: #03543f;
+            --warn-bg: #fef3c7;
+            --warn-text: #92400e;
+        }
+        body.dark {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-alt: #0f172a;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-soft: rgba(59, 130, 246, 0.16);
+            --live-bg: #064e3b;
+            --live-text: #6ee7b7;
+            --warn-bg: #78350f;
+            --warn-text: #fde68a;
+        }
         body {
             margin: 0;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f0f2f5;
-            color: #1F2937;
-            padding: 2rem 1rem;
+            background: var(--bg);
+            color: var(--text);
+            padding: 1.5rem 1rem;
+            transition: background 0.2s, color 0.2s;
         }
-        .mfcfo-container {
-            max-width: 72rem;
+        .dash {
+            max-width: 76rem;
             margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
         }
-        .mfcfo-header-title {
-            font-size: 2rem;
-            font-weight: 800;
-            margin: 0 0 0.5rem 0;
-            text-align: center;
-        }
-        .mfcfo-subtitle {
-            font-size: 1rem;
-            color: #4B5563;
-            text-align: center;
-            max-width: 48rem;
-            margin: 0 0 1.75rem 0;
-        }
-        .mfcfo-spinner {
-            text-align: center;
-            color: #4B5563;
-            font-size: 1.05rem;
-            margin: 1rem 0 1.5rem 0;
-        }
-        .mfcfo-hidden { display: none !important; }
-        #mfcfo-indicators-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.25rem;
-            width: 100%;
-        }
-        .mfcfo-card {
-            background: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            padding: 1.25rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            position: relative;
-            transition: transform 0.2s ease;
-        }
-        .mfcfo-card:hover { transform: translateY(-4px); }
-        .mfcfo-card h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            margin: 0 0 0.5rem 0;
-            padding-right: 1.5rem;
-        }
-        .mfcfo-value {
-            font-size: 1.85rem;
-            font-weight: 700;
-            color: #111827;
-            margin: 0.2rem 0 0.35rem 0;
-        }
-        .mfcfo-unit {
-            font-size: 0.85rem;
-            color: #6B7280;
-            margin: 0;
-        }
-        .mfcfo-star {
-            position: absolute;
-            top: 0.9rem;
-            right: 0.9rem;
-            font-size: 1.15rem;
-            color: #f59e0b;
-            cursor: pointer;
-        }
-        .mfcfo-calculator {
-            background: #ffffff;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            margin-top: 2rem;
-            width: 100%;
-        }
-        .mfcfo-calculator h3 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin: 0 0 0.5rem 0;
-            text-align: center;
-        }
-        .mfcfo-calc-desc {
-            color: #4B5563;
-            text-align: center;
-            font-size: 0.95rem;
-            margin: 0 0 1.25rem 0;
-        }
-        .mfcfo-calc-row {
+        .topbar {
             display: flex;
             flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .title-block h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+        .title-block p {
+            margin: 0.2rem 0 0 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .status-pill {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+        }
+        .status-pill.live { background: var(--live-bg); color: var(--live-text); }
+        .status-pill.cache { background: var(--warn-bg); color: var(--warn-text); }
+        .btn {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .btn:hover { border-color: var(--accent); }
+
+        /* Barra compacta de conversión integrada */
+        .calc-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem 1.15rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
             gap: 0.75rem;
-            justify-content: center;
-            margin-bottom: 1rem;
         }
-        .mfcfo-calc-row input,
-        .mfcfo-calc-row select {
-            padding: 0.75rem;
-            border: 1px solid #D1D5DB;
-            border-radius: 8px;
-            font-size: 1rem;
-            background: #fff;
-            color: #111827;
-            flex: 1 1 200px;
-        }
-        .mfcfo-calc-btn {
-            background: #2563EB;
-            color: #fff;
-            font-weight: 600;
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            cursor: pointer;
-        }
-        .mfcfo-calc-btn:hover { background: #1D4ED8; }
-        .mfcfo-result {
-            text-align: center;
-            font-size: 1.5rem;
+        .calc-label {
+            font-size: 0.82rem;
             font-weight: 700;
-            color: #111827;
-            min-height: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            white-space: nowrap;
         }
-        .mfcfo-error {
-            text-align: center;
-            color: #EF4444;
-            font-size: 0.95rem;
-            margin-top: 0.5rem;
+        .calc-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1 1 320px;
         }
-        .mfcfo-footer {
-            text-align: center;
-            margin-top: 1.5rem;
-            font-size: 0.875rem;
-            color: #4B5563;
+        .calc-inputs input,
+        .calc-inputs select {
+            background: var(--surface-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.9rem;
+            font-family: inherit;
         }
-        .mfcfo-refresh-btn {
-            background: none;
-            border: none;
-            color: #2563EB;
+        .calc-inputs input { width: 120px; font-weight: 600; }
+        .calc-inputs select { flex: 1 1 180px; }
+        .calc-output {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent);
+            white-space: nowrap;
+            min-width: 170px;
+            text-align: right;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+        .tab {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            padding: 0.42rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
-            margin-left: 0.5rem;
         }
-        .mfcfo-refresh-btn:hover { text-decoration: underline; }
+        .tab.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+        .section { margin-bottom: 1.65rem; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin: 0 0 0.75rem 0;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+            gap: 1rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.15rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-name {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        .badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--muted);
+        }
+        .card-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            margin-top: 0.15rem;
+        }
+        .card-footer {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 0.25rem;
+        }
+        .footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        @media (max-width: 640px) {
+            .calc-output { text-align: left; width: 100%; }
+            .calc-inputs input { width: 100%; }
+        }
     </style>
 </head>
 <body>
-    <div class="mfcfo-container">
-        <h2 class="mfcfo-header-title">Dashboard Económico para CFOs en Chile</h2>
-        <p class="mfcfo-subtitle">
-            Monitorea los <strong>indicadores financieros clave</strong> y convierte valores a Pesos Chilenos (CLP) en tiempo real.
-        </p>
-
-        <div id="mfcfo-loading-spinner" class="mfcfo-spinner">Cargando indicadores...</div>
-        <div id="mfcfo-indicators-grid"></div>
-
-        <div class="mfcfo-calculator">
-            <h3>Calculadora de Conversión a CLP</h3>
-            <p class="mfcfo-calc-desc">Convierte cantidades de UF, Dólar, Euro, Libra de Cobre, UTM o Bitcoin a Pesos Chilenos (CLP).</p>
-            <div class="mfcfo-calc-row">
-                <input type="number" id="mfcfo-convert-amount" step="any" min="0" placeholder="Cantidad a convertir">
-                <select id="mfcfo-convert-indicator">
-                    <option value="">Selecciona un indicador</option>
-                </select>
-                <button type="button" id="mfcfo-calculate-btn" class="mfcfo-calc-btn">Calcular a CLP</button>
+    <div class="dash">
+        <div class="topbar">
+            <div class="title-block">
+                <h1>Dashboard Económico CFO · Chile</h1>
+                <p>Monitor ejecutivo de divisas, tasas, inflación, commodities y mercados.</p>
             </div>
-            <div id="mfcfo-conversion-result" class="mfcfo-result"></div>
-            <p id="mfcfo-calculator-error" class="mfcfo-error mfcfo-hidden">Ingresa una cantidad válida mayor a 0 y selecciona un indicador.</p>
+            <div class="controls">
+                <span id="status-pill" class="status-pill cache">Sincronizando...</span>
+                <button type="button" id="refresh-btn" class="btn">↻ Actualizar</button>
+                <button type="button" id="theme-btn" class="btn">🌙 Oscuro</button>
+            </div>
         </div>
 
-        <div class="mfcfo-footer">
-            Última actualización: <span id="mfcfo-last-updated-time">Cargando...</span>
-            <span id="mfcfo-source-label" style="margin-left:0.5rem;color:#6B7280;"></span>
-            <button type="button" id="mfcfo-refresh-btn" class="mfcfo-refresh-btn">
-                <i class="fas fa-sync-alt"></i> Actualizar
-            </button>
+        <div class="tabs" id="tabs">
+            <button class="tab active" data-cat="all">Todos</button>
+            <button class="tab" data-cat="divisas">Divisas y Unidades</button>
+            <button class="tab" data-cat="macro">Tasas e Inflación</button>
+            <button class="tab" data-cat="mercados">Mercados y Commodities</button>
+            <button class="tab" data-cat="cripto">Criptoactivos</button>
+        </div>
+
+        <div id="sections-container"></div>
+
+        <!-- Conversor rápido compacto al pie del dashboard -->
+        <div class="calc-bar">
+            <span class="calc-label">Conversor rápido a CLP</span>
+            <div class="calc-inputs">
+                <input type="number" id="calc-amount" step="any" min="0" value="1" placeholder="Monto">
+                <select id="calc-select"></select>
+            </div>
+            <div id="calc-output" class="calc-output">$41.598,15 CLP</div>
+        </div>
+
+        <div class="footer">
+            Última lectura: <span id="last-updated">21-12-2026</span> · Fuentes públicas: <strong>findic.cl</strong> / <strong>mindicador.cl</strong>
         </div>
     </div>
 
     <script>
     (function () {
-        const SOURCES = [
-            { name: 'mindicador.cl', url: 'https://mindicador.cl/api' },
-            { name: 'findic.cl', url: 'https://findic.cl/api' },
-            { name: 'mindicador.cl (proxy)', url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://mindicador.cl/api') }
+        const FALLBACK_DATA = {
+            uf: { nombre: "Unidad de Fomento (UF)", unidad_medida: "Pesos", fecha: "2026-12-21", valor: 41598.15 },
+            ivp: { nombre: "Índice de Valor Promedio (IVP)", unidad_medida: "Pesos", fecha: "2026-12-21", valor: 43010.38 },
+            dolar: { nombre: "Dólar Observado", unidad_medida: "Pesos", fecha: "2026-12-21", valor: 1013.92 },
+            euro: { nombre: "Euro", unidad_medida: "Pesos", fecha: "2026-12-21", valor: 1083.48 },
+            yen: { nombre: "Yen Japonés", unidad_medida: "Pesos", fecha: "2026-12-21", valor: 6.27 },
+            utm: { nombre: "Unidad Tributaria Mensual (UTM)", unidad_medida: "Pesos", fecha: "2026-12-01", valor: 72802 },
+            tpm: { nombre: "Tasa Política Monetaria (TPM)", unidad_medida: "Porcentaje", fecha: "2026-12-21", valor: 4.75 },
+            ipc: { nombre: "IPC (Mensual)", unidad_medida: "Porcentaje", fecha: "2026-11-01", valor: 0.6 },
+            imacec: { nombre: "Imacec", unidad_medida: "Porcentaje", fecha: "2026-10-01", valor: -1.7 },
+            tasa_desempleo: { nombre: "Tasa de Desempleo", unidad_medida: "Porcentaje", fecha: "2026-10-01", valor: 9.98 },
+            libra_cobre: { nombre: "Libra de Cobre", unidad_medida: "Dólar", fecha: "2026-12-21", valor: 5.42 },
+            ipsa: { nombre: "IPSA", unidad_medida: "Puntos", fecha: "2026-12-18", valor: 10470.25 },
+            bitcoin: { nombre: "Bitcoin (BTC)", unidad_medida: "Dólar", fecha: "2026-12-20", valor: 46406.33 },
+            ethereum: { nombre: "Ethereum (ETH)", unidad_medida: "Dólar", fecha: "2026-12-20", valor: 1540.16 },
+            solana: { nombre: "Solana (SOL)", unidad_medida: "Dólar", fecha: "2026-12-20", valor: 59.44 },
+            monero: { nombre: "Monero (XMR)", unidad_medida: "Dólar", fecha: "2026-12-20", valor: 379.74 }
+        };
+
+        const CATEGORIES = [
+            { id: 'divisas', title: 'Divisas y Unidades Indexadas', keys: ['uf', 'dolar', 'euro', 'utm', 'ivp', 'yen'] },
+            { id: 'macro', title: 'Tasas, Inflación y Actividad', keys: ['tpm', 'ipc', 'imacec', 'tasa_desempleo'] },
+            { id: 'mercados', title: 'Commodities y Bolsa Local', keys: ['libra_cobre', 'ipsa'] },
+            { id: 'cripto', title: 'Criptoactivos', keys: ['bitcoin', 'ethereum', 'solana', 'monero'] }
         ];
 
-        const grid = document.getElementById('mfcfo-indicators-grid');
-        const spinner = document.getElementById('mfcfo-loading-spinner');
-        const updatedSpan = document.getElementById('mfcfo-last-updated-time');
-        const sourceSpan = document.getElementById('mfcfo-source-label');
-        const refreshBtn = document.getElementById('mfcfo-refresh-btn');
-        const amountInput = document.getElementById('mfcfo-convert-amount');
-        const indicatorSelect = document.getElementById('mfcfo-convert-indicator');
-        const calcBtn = document.getElementById('mfcfo-calculate-btn');
-        const resultDiv = document.getElementById('mfcfo-conversion-result');
-        const errorDiv = document.getElementById('mfcfo-calculator-error');
+        const CONVERTIBLE_KEYS = ['uf', 'dolar', 'euro', 'utm', 'yen', 'libra_cobre', 'bitcoin', 'ethereum'];
 
-        const KEYS = ['dolar', 'dolar_intercambio', 'euro', 'uf', 'utm', 'libra_cobre', 'bitcoin', 'tpm', 'imacec', 'ipc', 'ivp', 'tasa_desempleo'];
-        const CONVERTIBLE_KEYS = ['uf', 'utm', 'dolar', 'euro', 'libra_cobre', 'bitcoin'];
-        let indicatorData = {};
+        const SOURCES = [
+            { name: 'findic.cl', url: 'https://findic.cl/api' },
+            { name: 'mindicador.cl', url: 'https://mindicador.cl/api' }
+        ];
 
-        function getFavorites() {
-            try { return JSON.parse(localStorage.getItem('mfcfo_favorites') || '[]'); } catch (e) { return []; }
-        }
+        let data = Object.assign({}, FALLBACK_DATA);
+        let activeCat = 'all';
 
-        function toggleFavorite(key) {
-            const favs = getFavorites();
-            const idx = favs.indexOf(key);
-            if (idx > -1) favs.splice(idx, 1); else favs.push(key);
-            try { localStorage.setItem('mfcfo_favorites', JSON.stringify(favs)); } catch (e) {}
-            renderCards();
-        }
+        const container = document.getElementById('sections-container');
+        const statusPill = document.getElementById('status-pill');
+        const updatedEl = document.getElementById('last-updated');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const themeBtn = document.getElementById('theme-btn');
+        const calcAmount = document.getElementById('calc-amount');
+        const calcSelect = document.getElementById('calc-select');
+        const calcOutput = document.getElementById('calc-output');
 
         function formatValue(item) {
             const val = Number(item.valor);
-            if (isNaN(val)) return item.valor;
-            const formatted = val.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            if (item.unidad_medida === 'Pesos') return '$' + formatted;
-            if (item.unidad_medida === 'Porcentaje') return formatted + '%';
-            if (item.unidad_medida === 'Dólar') return 'US$' + formatted;
-            return formatted;
+            if (isNaN(val)) return String(item.valor);
+            const f = val.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (item.unidad_medida === 'Pesos') return '$' + f;
+            if (item.unidad_medida === 'Porcentaje') return f + '%';
+            if (item.unidad_medida === 'Dólar') return 'US$' + f;
+            return f;
+        }
+
+        function shortUnit(u) {
+            if (u === 'Pesos') return 'CLP';
+            if (u === 'Porcentaje') return '%';
+            if (u === 'Dólar') return 'USD';
+            if (u === 'Puntos') return 'PTS';
+            return u || '';
         }
 
         function renderCards() {
-            grid.innerHTML = '';
-            const favs = getFavorites();
-            const availableKeys = KEYS.filter(k => indicatorData[k] && typeof indicatorData[k].valor === 'number');
-            availableKeys.sort((a, b) => (favs.includes(b) ? 1 : 0) - (favs.includes(a) ? 1 : 0));
+            container.innerHTML = '';
+            const visibleCats = activeCat === 'all' ? CATEGORIES : CATEGORIES.filter(c => c.id === activeCat);
 
-            availableKeys.forEach(key => {
-                const item = indicatorData[key];
-                const card = document.createElement('div');
-                card.className = 'mfcfo-card';
-                card.innerHTML =
-                    '<i class="' + (favs.includes(key) ? 'fas' : 'far') + ' fa-star mfcfo-star" title="Favorito" data-key="' + key + '"></i>' +
-                    '<h3>' + item.nombre + '</h3>' +
-                    '<p class="mfcfo-value">' + formatValue(item) + '</p>' +
-                    '<p class="mfcfo-unit">' + item.unidad_medida + '</p>';
-                grid.appendChild(card);
-            });
+            visibleCats.forEach(cat => {
+                const validKeys = cat.keys.filter(k => data[k] && typeof data[k].valor === 'number');
+                if (!validKeys.length) return;
 
-            grid.querySelectorAll('.mfcfo-star').forEach(star => {
-                star.addEventListener('click', () => toggleFavorite(star.dataset.key));
+                const section = document.createElement('div');
+                section.className = 'section';
+
+                const h2 = document.createElement('h2');
+                h2.className = 'section-title';
+                h2.textContent = cat.title;
+                section.appendChild(h2);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid';
+
+                validKeys.forEach(k => {
+                    const item = data[k];
+                    const card = document.createElement('div');
+                    card.className = 'card';
+
+                    const header = document.createElement('div');
+                    header.className = 'card-header';
+
+                    const name = document.createElement('span');
+                    name.className = 'card-name';
+                    name.textContent = item.nombre;
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge';
+                    badge.textContent = shortUnit(item.unidad_medida);
+
+                    header.appendChild(name);
+                    header.appendChild(badge);
+
+                    const value = document.createElement('div');
+                    value.className = 'card-value';
+                    value.textContent = formatValue(item);
+
+                    const footer = document.createElement('div');
+                    footer.className = 'card-footer';
+                    const fecha = item.fecha ? String(item.fecha).slice(0, 10) : '';
+                    footer.textContent = fecha ? 'Dato al ' + fecha : '';
+
+                    card.appendChild(header);
+                    card.appendChild(value);
+                    card.appendChild(footer);
+                    grid.appendChild(card);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
             });
         }
 
-        function populateDropdown() {
-            const prev = indicatorSelect.value;
-            indicatorSelect.innerHTML = '<option value="">Selecciona un indicador</option>';
+        function populateCalc() {
+            const prev = calcSelect.value || 'uf';
+            calcSelect.innerHTML = '';
             CONVERTIBLE_KEYS.forEach(key => {
-                const item = indicatorData[key];
-                if (item && typeof item.valor === 'number') {
-                    const opt = document.createElement('option');
-                    opt.value = key;
-                    opt.textContent = item.nombre + ' (' + formatValue(item) + ')';
-                    indicatorSelect.appendChild(opt);
-                }
+                const item = data[key];
+                if (!item || typeof item.valor !== 'number') return;
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = item.nombre + ' (' + formatValue(item) + ')';
+                calcSelect.appendChild(opt);
             });
-            if (prev) indicatorSelect.value = prev;
+            calcSelect.value = prev;
         }
 
-        function calculate() {
-            errorDiv.classList.add('mfcfo-hidden');
-            resultDiv.textContent = '';
-            const amount = parseFloat(amountInput.value);
-            const key = indicatorSelect.value;
-            if (isNaN(amount) || amount <= 0 || !key) {
-                errorDiv.classList.remove('mfcfo-hidden');
+        function updateCalc() {
+            const amount = parseFloat(calcAmount.value);
+            const item = data[calcSelect.value];
+            if (isNaN(amount) || amount < 0 || !item) {
+                calcOutput.textContent = '—';
                 return;
             }
-            const item = indicatorData[key];
-            if (!item || typeof item.valor !== 'number') return;
+            const clp = item.unidad_medida === 'Dólar'
+                ? amount * item.valor * (data.dolar ? data.dolar.valor : 0)
+                : amount * item.valor;
 
-            let resultCLP = 0;
-            if (item.unidad_medida === 'Dólar') {
-                const dolar = indicatorData['dolar'];
-                if (!dolar || typeof dolar.valor !== 'number') return;
-                resultCLP = amount * item.valor * dolar.valor;
-            } else {
-                resultCLP = amount * item.valor;
-            }
-
-            resultDiv.textContent = 'Resultado: $' + resultCLP.toLocaleString('es-CL', {
+            calcOutput.textContent = '$' + clp.toLocaleString('es-CL', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             }) + ' CLP';
         }
 
-        async function fetchWithFallback() {
-            let lastError = '';
+        async function fetchLive() {
+            statusPill.className = 'status-pill cache';
+            statusPill.textContent = 'Actualizando...';
+
             for (const src of SOURCES) {
                 try {
                     const res = await fetch(src.url);
                     if (!res.ok) throw new Error('HTTP ' + res.status);
-                    const data = await res.json();
-                    if (data && (data.dolar || data.uf)) return { data, source: src.name };
-                } catch (err) {
-                    lastError = src.name + ': ' + err.message;
+                    const json = await res.json();
+                    if (json && json.uf && typeof json.uf.valor === 'number') {
+                        data = Object.assign({}, FALLBACK_DATA, json);
+                        renderCards();
+                        populateCalc();
+                        updateCalc();
+                        updatedEl.textContent = new Date().toLocaleString('es-CL');
+                        statusPill.className = 'status-pill live';
+                        statusPill.textContent = '● En vivo (' + src.name + ')';
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('No respondió ' + src.name + ':', e.message);
                 }
             }
-            throw new Error(lastError || 'No se pudo conectar');
+
+            statusPill.className = 'status-pill cache';
+            statusPill.textContent = 'Respaldo local (21-12-2026)';
         }
 
-        async function loadAll() {
-            spinner.classList.remove('mfcfo-hidden');
-            grid.innerHTML = '';
-            sourceSpan.textContent = '';
-            try {
-                const result = await fetchWithFallback();
-                indicatorData = result.data;
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                activeCat = tab.dataset.cat;
                 renderCards();
-                populateDropdown();
-                updatedSpan.textContent = new Date().toLocaleString('es-CL');
-                sourceSpan.textContent = '· Fuente: ' + result.source;
-            } catch (err) {
-                grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#EF4444;font-weight:600;">Error al conectar: ' + err.message + '</p>';
-                updatedSpan.textContent = 'Error de conexión';
-            } finally {
-                spinner.classList.add('mfcfo-hidden');
-            }
-        }
+            });
+        });
 
-        calcBtn.addEventListener('click', calculate);
-        amountInput.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
-        indicatorSelect.addEventListener('change', () => { if (amountInput.value && indicatorSelect.value) calculate(); });
-        refreshBtn.addEventListener('click', loadAll);
-        loadAll();
+        calcAmount.addEventListener('input', updateCalc);
+        calcSelect.addEventListener('change', updateCalc);
+        refreshBtn.addEventListener('click', fetchLive);
+
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            themeBtn.textContent = document.body.classList.contains('dark') ? '☀️ Claro' : '🌙 Oscuro';
+        });
+
+        renderCards();
+        populateCalc();
+        updateCalc();
+        fetchLive();
     })();
     </script>
 </body>
